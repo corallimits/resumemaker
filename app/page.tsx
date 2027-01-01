@@ -119,6 +119,14 @@ export default function Home() {
 
   const update = (key: keyof ResumeData, value: string) => setData((current) => ({ ...current, [key]: value }));
   const tip = careerTips[career] ?? careerTips.Other;
+  const sections = [
+    { id: "profile", label: "Personal details", icon: FileText },
+    { id: "summary", label: "Professional summary", icon: Sparkles },
+    { id: "experience", label: "Work experience", icon: Award },
+    { id: "education", label: "Education", icon: GraduationCap },
+    { id: "skills", label: "Skills", icon: Target },
+  ];
+
   const currentSectionIndex = sections.findIndex((section) => section.id === activeSection);
   const goToNextSection = () => {
     if (currentSectionIndex < sections.length - 1) {
@@ -172,14 +180,6 @@ export default function Home() {
     setNotice("Choose “Save as PDF” in the print dialog.");
     window.setTimeout(() => window.print(), 150);
   };
-
-  const sections = [
-    { id: "profile", label: "Personal details", icon: FileText },
-    { id: "summary", label: "Professional summary", icon: Sparkles },
-    { id: "experience", label: "Work experience", icon: Award },
-    { id: "education", label: "Education", icon: GraduationCap },
-    { id: "skills", label: "Skills", icon: Target },
-  ];
 
   return (
     <main className="app-shell">
