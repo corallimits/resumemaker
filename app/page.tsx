@@ -142,7 +142,7 @@ export default function Home() {
       new Paragraph({ text: "EXPERIENCE", heading: HeadingLevel.HEADING_2, spacing: { before: 260, after: 100 } }),
       ...data.experience.flatMap((item) => [
         new Paragraph({ children: [new TextRun({ text: item.role, bold: true }), new TextRun({ text: item.dates ? "  |  " + item.dates : "" })] }),
-        new Paragraph({ text: item.company, italics: true }),
+        new Paragraph({ children: [new TextRun({ text: item.company, italics: true })] }),
         new Paragraph({ text: item.details, spacing: { after: 120 } }),
       ]),
       new Paragraph({ text: "EDUCATION", heading: HeadingLevel.HEADING_2, spacing: { before: 260, after: 100 } }),
