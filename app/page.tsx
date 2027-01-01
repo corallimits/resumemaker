@@ -106,6 +106,7 @@ const fields = ["Software Developer", "Graphic Designer", "Teacher", "Accountant
 export default function Home() {
   const [data, setData] = useState<ResumeData>(initialData);
   const [career, setCareer] = useState("Software Developer");
+  const [customCareer, setCustomCareer] = useState("");
   const [template, setTemplate] = useState<"classic" | "modern">("modern");
   const [activeSection, setActiveSection] = useState("profile");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -117,7 +118,15 @@ export default function Home() {
   }, [data]);
 
   const update = (key: keyof ResumeData, value: string) => setData((current) => ({ ...current, [key]: value }));
-  const tip = careerTips[career];
+  const tip = careerTips[career] ?? careerTips.Other;
+  const currentSectionIndex = sections.findIndex((section) => section.id === activeSection);
+  const goToNextSection = () => {
+    if (currentSectionIndex < sections.length - 1) {
+      setActiveSection(sections[currentSectionIndex + 1].id);
+      return;
+    }
+    document.getElementById("resume-preview")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const addExperience = () =>
     setData((current) => ({ ...current, experience: [...current.experience, { role: "", company: "", dates: "", details: "" }] }));
@@ -218,7 +227,7 @@ export default function Home() {
         <div className="builder-layout">
           <div className="editor-panel">
             <div className="editor-top"><div><span className="live-dot" /> LIVE EDITOR</div><span>Changes update instantly</span></div>
-            <div className="career-select"><label htmlFor="career">WHAT FIELD ARE YOU IN?</label><div className="select-wrap"><select id="career" value={career} onChange={(e) => setCareer(e.target.value)}>{fields.map((field) => <option key={field}>{field}</option>)}</select><ChevronDown size={17} /></div><p>We’ll adapt the writing tips to your career path.</p></div>
+            <div className="career-select"><label htmlFor="career">WHAT FIELD ARE YOU IN?</label><div className="select-wrap"><select id="career" value={career} onChange={(e) => setCareer(e.target.value)}>{fields.map((field) => <option key={field}>{field}</option>)}</select><ChevronDown size={17} /></div>{career === "Other" && <label className="field custom-career-field">Your profession<input value={customCareer} onChange={(e) => setCustomCareer(e.target.value)} placeholder="e.g. Digital Marketer, Nurse, Chef" /></label>}<p>We’ll adapt the writing tips to your career path.</p></div>
             <div className="editor-tabs">{sections.map((section) => <button key={section.id} className={activeSection === section.id ? "editor-tab active" : "editor-tab"} onClick={() => setActiveSection(section.id)}><section.icon size={16} /><span>{section.label}</span><ChevronRight size={14} /></button>)}</div>
             <div className="editor-content">
               {activeSection === "profile" && <div className="form-section"><div className="form-title"><h3>Personal details</h3><p>Start with the basics. Use the contact details you check regularly.</p></div><div className="form-grid"><label className="field full">Full name<input value={data.name} onChange={(e) => update("name", e.target.value)} placeholder="e.g. Jordan Lee" /></label><label className="field full">Professional title<input value={data.title} onChange={(e) => update("title", e.target.value)} placeholder="e.g. Frontend Developer" /></label><label className="field">Email address<input type="email" value={data.email} onChange={(e) => update("email", e.target.value)} placeholder="you@example.com" /></label><label className="field">Phone number<input value={data.phone} onChange={(e) => update("phone", e.target.value)} placeholder="+1 555 000 0000" /></label><label className="field">Location<input value={data.location} onChange={(e) => update("location", e.target.value)} placeholder="City, Country" /></label><label className="field">Website / Portfolio<input value={data.website} onChange={(e) => update("website", e.target.value)} placeholder="yourportfolio.com" /></label></div></div>}
@@ -227,11 +236,11 @@ export default function Home() {
               {activeSection === "education" && <div className="form-section"><div className="form-title"><h3>Education</h3><p>Add your most relevant qualifications first. Recent education usually goes at the top.</p></div>{data.education.map((item, index) => <div className="repeat-card" key={index}><div className="repeat-heading"><b>Education {index + 1}</b><button className="icon-button" onClick={() => removeEducation(index)} aria-label="Remove education"><Trash2 size={15} /></button></div><div className="form-grid"><label className="field full">Degree / qualification<input value={item.degree} onChange={(e) => updateEducation(index, "degree", e.target.value)} placeholder="e.g. BSc Computer Science" /></label><label className="field">School / institution<input value={item.school} onChange={(e) => updateEducation(index, "school", e.target.value)} placeholder="Institution name" /></label><label className="field">Dates<input value={item.dates} onChange={(e) => updateEducation(index, "dates", e.target.value)} placeholder="2020 — 2024" /></label></div></div>)}<button className="add-button" onClick={addEducation}><Plus size={16} /> Add education</button></div>}
               {activeSection === "skills" && <div className="form-section"><div className="form-title"><h3>Skills</h3><p>Choose skills that are relevant to the role. Be ready to discuss each one.</p></div><div className="guidance-box"><div className="guidance-icon"><Lightbulb size={17} /></div><div><b>Skills to consider for {career}</b><p>{tip.skills}</p><button className="suggest-button" onClick={() => update("skills", tip.skills)}>Use these suggestions <ArrowRight size={13} /></button></div></div><label className="field">Your skills<textarea rows={5} value={data.skills} onChange={(e) => update("skills", e.target.value)} placeholder="Separate skills with commas..." /></label><div className="field-hint"><span>Include tools, technical skills and relevant strengths.</span><span>{data.skills.split(",").filter((s) => s.trim()).length} skills</span></div></div>}
             </div>
-            <div className="editor-footer"><span><Check size={14} /> Your work is saved in this session</span><button onClick={() => setActiveSection(sections[(sections.findIndex((s) => s.id === activeSection) + 1) % sections.length].id)}>Next section <ArrowRight size={15} /></button></div>
+            <div className="editor-footer"><span><Check size={14} /> Your work is saved in this session</span><button onClick={goToNextSection}>{currentSectionIndex === sections.length - 1 ? "Go to preview" : "Next section"} <ArrowRight size={15} /></button></div>
           </div>
           <div className="preview-column"><div className="preview-toolbar"><div><span className="live-dot" /> LIVE PREVIEW</div><div className="template-switch"><button className={template === "modern" ? "selected" : ""} onClick={() => setTemplate("modern")}>Modern</button><button className={template === "classic" ? "selected" : ""} onClick={() => setTemplate("classic")}>Classic</button></div></div>
             <div className={template === "modern" ? "resume-paper modern-template" : "resume-paper classic-template"} id="resume-preview">
-              <div className="resume-header"><h1>{data.name || "Your Name"}</h1><h2>{data.title || "Professional Title"}</h2><p>{[data.email, data.phone, data.location, data.website].filter(Boolean).join("  ·  ")}</p></div>
+              <div className="resume-header"><h1>{data.name || "Your Name"}</h1><h2>{(career === "Other" && customCareer.trim()) || data.title || "Professional Title"}</h2><p>{[data.email, data.phone, data.location, data.website].filter(Boolean).join("  ·  ")}</p></div>
               {data.summary && <section className="resume-block"><h3>Profile</h3><p>{data.summary}</p></section>}
               {data.experience.some((item) => item.role || item.company || item.details) && <section className="resume-block"><h3>Experience</h3>{data.experience.filter((item) => item.role || item.company || item.details).map((item, i) => <div className="resume-entry" key={i}><div className="resume-entry-head"><b>{item.role}</b><span>{item.dates}</span></div><div className="resume-company">{item.company}</div>{item.details && <p>{item.details}</p>}</div>)}</section>}
               {data.education.some((item) => item.degree || item.school) && <section className="resume-block"><h3>Education</h3>{data.education.filter((item) => item.degree || item.school).map((item, i) => <div className="resume-entry" key={i}><div className="resume-entry-head"><b>{item.degree}</b><span>{item.dates}</span></div><div className="resume-company">{item.school}</div></div>)}</section>}
