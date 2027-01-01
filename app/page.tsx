@@ -152,7 +152,7 @@ export default function Home() {
   const downloadDocx = async () => {
     const children = [
       new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: data.name || "Your Name", bold: true, size: 34, color: "173B35" })] }),
-      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: data.title, bold: true, size: 22, color: "39796B" })] }),
+      new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: (career === "Other" && customCareer.trim()) || data.title, bold: true, size: 22, color: "39796B" })] }),
       new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: [data.email, data.phone, data.location, data.website].filter(Boolean).join("  |  "), size: 18, color: "555555" })] }),
       new Paragraph({ text: "PROFILE", heading: HeadingLevel.HEADING_2, spacing: { before: 260, after: 100 } }),
       new Paragraph(data.summary),
