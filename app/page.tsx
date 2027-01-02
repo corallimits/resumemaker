@@ -104,15 +104,8 @@ const careerTips: Record<string, { summary: string; skills: string; experience: 
 const fields = ["Software Developer", "Graphic Designer", "Teacher", "Accountant", "Student / Fresher", "Other"];
 
 export default function Home() {
-  const [data, setData] = useState<ResumeData>(() => {
-    if (typeof window === "undefined") return initialData;
-    try {
-      const saved = window.localStorage.getItem("resumemaker-draft-v1");
-      return saved ? { ...initialData, ...(JSON.parse(saved) as Partial<ResumeData>) } : initialData;
-    } catch {
-      return initialData;
-    }
-  });
+  const [data, setData] = useState<ResumeData>(initialData);
+  const [draftLoaded, setDraftLoaded] = useState(false);
   const [career, setCareer] = useState("Software Developer");
   const [customCareer, setCustomCareer] = useState("");
   const [template, setTemplate] = useState<"classic" | "modern">("modern");
@@ -122,11 +115,23 @@ export default function Home() {
 
   useEffect(() => {
     try {
+      const saved = window.localStorage.getItem("resumemaker-draft-v1");
+      if (saved) setData({ ...initialData, ...(JSON.parse(saved) as Partial<ResumeData>) });
+    } catch {
+      setNotice("A previous draft could not be read. You can start a new one.");
+    } finally {
+      setDraftLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!draftLoaded) return;
+    try {
       window.localStorage.setItem("resumemaker-draft-v1", JSON.stringify(data));
     } catch {
       setNotice("Your browser could not save this draft. You can still download your resume.");
     }
-  }, [data]);
+  }, [data, draftLoaded]);
 
   const completion = useMemo(() => {
     const checks = [data.name, data.title, data.email, data.summary, data.skills, data.experience[0]?.role, data.education[0]?.degree];
