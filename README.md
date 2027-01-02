@@ -1,5 +1,7 @@
 # ResumeMaker
 
+**Live demo:** https://resumemaker-live.vercel.app
+
 **Create a professional resume with confidence.**
 
 ResumeMaker is a guided resume builder designed for people who are unsure what a professional resume should include for their field or experience level.
