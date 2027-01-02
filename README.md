@@ -13,7 +13,8 @@ ResumeMaker is a guided resume builder designed for people who are unsure what a
 - Export to editable Microsoft Word (.docx)
 - Export to PDF through the browser print dialog
 - Responsive layout for desktop and mobile
-- Resume content stays in the current browser session; no account or backend required
+- Resume drafts are saved in browser local storage on the same device; no account or backend required
+- Drafts are not synced between devices and may be lost if browser site data is cleared
 
 ## Tech stack
 
